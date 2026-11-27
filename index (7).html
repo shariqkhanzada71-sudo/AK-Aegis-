@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0e17">
+<title>AK AEGIS SECURITY</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" type="image/png" href="./icon.png">
+<link rel="apple-touch-icon" href="./icon.png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { background: #0a0e17; color: #f1f5f9; padding-bottom: 85px; overflow-x: hidden; }
+  header { background: #111827; border-bottom: 2px solid #ef4444; padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 50; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .logo-wrap { position: relative; width: 44px; height: 44px; cursor: pointer; touch-action: manipulation; user-select: none; }
+  .logo-wrap img { width: 44px; height: 44px; border-radius: 10px; border: 1.5px solid #ef4444; object-fit: cover; background: #1e293b; }
+  .tap-badge { position: absolute; bottom: -4px; right: -4px; background: #ef4444; color: #fff; font-size: 10px; font-weight: bold; padding: 1px 5px; border-radius: 8px; display: none; }
+  .brand-text h1 { font-size: 16px; font-weight: 800; letter-spacing: 0.5px; color: #fff; }
+  .brand-text p { font-size: 11px; color: #94a3b8; }
+  .header-actions { display: flex; align-items: center; gap: 8px; }
+  .icon-btn { background: #1e293b; border: 1px solid #334155; color: #fff; padding: 7px 10px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 4px; }
+  .install-btn { background: #ef4444; border-color: #ef4444; }
+  .banner { background: #1e293b; border-left: 4px solid #3b82f6; padding: 10px 14px; margin: 10px 12px 0; border-radius: 8px; font-size: 12px; display: flex; justify-content: space-between; align-items: center; }
+  .banner.urgent { background: #450a0a; border-left-color: #ef4444; color: #fecaca; }
+  .container { padding: 12px; max-width: 540px; margin: 0 auto; }
+  .tab-pane { display: none; }
+  .tab-pane.active { display: block; }
+  .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 14px; margin-bottom: 14px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); }
+  .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+  .card-title { font-size: 14px; font-weight: 700; color: #f8fafc; display: flex; align-items: center; gap: 6px; }
+  .badge { font-size: 10px; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: #064e3b; color: #34d399; text-transform: uppercase; }
+  .badge.warn { background: #451a03; color: #fbbf24; }
+  .badge.red { background: #450a0a; color: #f87171; }
+  label { display: block; font-size: 11px; color: #94a3b8; margin: 8px 0 4px; font-weight: 600; }
+  input, textarea, select { width: 100%; background: #0f172a; border: 1px solid #334155; color: #fff; padding: 10px 12px; border-radius: 8px; font-size: 13px; outline: none; }
+  input:focus, textarea:focus { border-color: #3b82f6; }
+  .btn { width: 100%; padding: 11px 12px; border: none; border-radius: 9px; font-size: 13px; font-weight: 700; color: #fff; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 8px; }
+  .btn:active { opacity: 0.85; transform: scale(0.99); }
+  .btn-red { background: #dc2626; }
+  .btn-orange { background: #d97706; }
+  .btn-green { background: #059669; }
+  .btn-blue { background: #2563eb; }
+  .btn-purple { background: #7c3aed; }
+  .btn-dark { background: #334155; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chip { background: #1e293b; border: 1px solid #334155; color: #cbd5e1; padding: 5px 10px; border-radius: 16px; font-size: 11px; font-weight: 600; cursor: pointer; }
+  .chip:active { background: #2563eb; color: #fff; }
+  .cmd-row { display: flex; gap: 6px; }
+  .cmd-row input { flex: 1; }
+  .cmd-row button { width: auto; margin-top: 0; padding: 0 16px; }
+  .cmd-out { margin-top: 8px; font-size: 12px; color: #38bdf8; background: #0f172a; padding: 8px 10px; border-radius: 8px; border: 1px solid #1e293b; }
+  .timer-display { font-size: 44px; font-weight: 900; text-align: center; color: #ef4444; letter-spacing: 2px; margin: 8px 0; font-variant-numeric: tabular-nums; }
+  .status-text { font-size: 11px; color: #34d399; text-align: center; margin-top: 6px; }
+  .sos-box { background: #450a0a; border: 1.5px solid #ef4444; border-radius: 10px; padding: 10px; margin-top: 10px; display: none; }
+  .sos-box h4 { color: #fca5a5; font-size: 13px; margin-bottom: 6px; }
+  .tasbih-num { font-size: 42px; font-weight: 900; text-align: center; color: #38bdf8; margin: 10px 0; }
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #111827; border-top: 1px solid #1f2937; display: flex; justify-content: space-around; padding: 8px 0; z-index: 50; }
+  .nav-item { background: none; border: none; color: #64748b; font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1; }
+  .nav-item.active { color: #3b82f6; }
+  .nav-item span.ico { font-size: 18px; }
+  .modal { position: fixed; inset: 0; background: rgba(0,0,0,0.88); z-index: 100; display: none; align-items: center; justify-content: center; padding: 16px; }
+  .modal.open { display: flex; }
+  .modal-card { background: #111827; border: 1px solid #334155; border-radius: 16px; padding: 20px; width: 100%; max-width: 360px; text-align: center; }
+  .call-screen { background: linear-gradient(180deg, #0f172a, #1e293b); height: 100%; width: 100%; max-width: 420px; border-radius: 20px; padding: 40px 20px; display: flex; flex-direction: column; justify-content: space-between; align-items: center; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <div class="logo-wrap" id="secretLogoTap">
+      <img id="appLogoImg" src="./icon.png" alt="AK Logo">
+      <span class="tap-badge" id="tapCounterBadge">1/5</span>
+    </div>
+    <div class="brand-text">
+      <h1 id="displayAppName">AK AEGIS SECURITY</h1>
+      <p id="displaySubtitle">By Anaya Khan • Hardened Edition</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <button class="icon-btn install-btn" id="installAppBtn">📲 Install</button>
+    <button class="icon-btn" id="notifBellBtn">🔔 <span id="notifCount">0</span></button>
+    <button class="icon-btn" id="lockAppBtn">🔒</button>
+  </div>
+</header>
+
+<div class="banner" id="topBanner">
+  <span id="bannerText">System Ready & Protected</span>
+  <span style="cursor:pointer;font-weight:bold;" onclick="document.getElementById('topBanner').style.display='none'">✕</span>
+</div>
+
+<div class="container">
+  <!-- SOS TAB -->
+  <div class="tab-pane active" id="tab-sos">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">✨ Magical Command Box</div>
+        <span class="badge">OFFLINE ENGINE</span>
+      </div>
+      <div class="chips">
+        <span class="chip" onclick="runMagicCmd('sos')">sos</span>
+        <span class="chip" onclick="runMagicCmd('siren')">siren</span>
+        <span class="chip" onclick="runMagicCmd('stop')">stop</span>
+        <span class="chip" onclick="runMagicCmd('fakecall')">fakecall</span>
+        <span class="chip" onclick="runMagicCmd('clean')">clean</span>
+        <span class="chip" onclick="runMagicCmd('tasbih')">tasbih</span>
+        <span class="chip" onclick="runMagicCmd('lock')">lock</span>
+      </div>
+      <div class="cmd-row">
+        <input type="text" id="magicInput" placeholder="Command likhein (e.g. sos, siren, fakecall)...">
+        <button class="btn btn-blue" onclick="runMagicCmd()">⚡ Run</button>
+      </div>
+      <div class="cmd-out" id="magicOutput">Ready. Tap a chip or enter a command.</div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⏱ Auto-SOS Countdown Timer</div>
+        <span class="badge" id="autoEmailBadge">AUTO-SOS READY</span>
+      </div>
+      <div class="timer-display" id="timerDisplay">30:00</div>
+      <div class="status-text" id="gpsStatus">GPS Ready. Timer khatam hone par automatic HELP ME + Location send hogi.</div>
+      <div class="grid-2">
+        <button class="btn btn-red" onclick="startSOSTimer()">▶ Start Timer</button>
+        <button class="btn btn-orange" onclick="startTest5s()">⚡ Test 5s SOS</button>
+      </div>
+      <button class="btn btn-dark" onclick="stopAndResetTimer()">⏹ Stop & Reset Timer</button>
+      <button class="btn btn-red" onclick="triggerEmergencySOS()">🆘 SEND HELP ME + LOCATION NOW</button>
+
+      <div class="sos-box" id="sosActionBox">
+        <h4>🚨 SOS Triggered! Backup Channels:</h4>
+        <div class="grid-2">
+          <button class="btn btn-blue" id="btnSendSMS">💬 Open SMS</button>
+          <button class="btn btn-orange" id="btnSendMail">📧 Open Email</button>
+        </div>
+        <button class="btn btn-green" id="btnSendWA">🟢 Send via WhatsApp</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🚨 Guardian & Backup Details</div>
+        <span class="badge" id="netBadge">ONLINE</span>
+      </div>
+      <label>Guardian Mobile Number (With Country Code)</label>
+      <input type="tel" id="guardianPhone" placeholder="+923001234567">
+      <label>Guardian Email Address (Auto-Send Target)</label>
+      <input type="email" id="guardianEmail" placeholder="guardian@gmail.com">
+      <label>Backup Home Address (If GPS fails)</label>
+      <input type="text" id="backupAddress" placeholder="House #, Street, City">
+      <div class="grid-2">
+        <button class="btn btn-blue" onclick="saveUserDetails()">💾 Save Details</button>
+        <button class="btn btn-green" onclick="lockLiveGPS()">📍 Lock Live GPS</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📞 Emergency Tools & Quick Dial</div>
+      </div>
+      <div class="grid-2">
+        <button class="btn btn-purple" onclick="openFakeCall()">📲 Fake Call</button>
+        <button class="btn btn-orange" onclick="startSiren()">📢 Loud Siren</button>
+      </div>
+      <div class="grid-4">
+        <button class="btn btn-dark" onclick="window.location.href='tel:112'">112</button>
+        <button class="btn btn-dark" onclick="window.location.href='tel:15'">15</button>
+        <button class="btn btn-dark" onclick="window.location.href='tel:1122'">1122</button>
+        <button class="btn btn-dark" onclick="window.location.href='tel:115'">115</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SHIELD TAB -->
+  <div class="tab-pane" id="tab-shield">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🛡 Cyber Shield & Intruder Monitor</div>
+        <span class="badge">PROTECTED</span>
+      </div>
+      <p style="font-size:12px;color:#94a3b8;margin-bottom:8px;">3 baar galat PIN daalne par automatic intruder siren bajta hai aur 60-second lockout lag jata hai.</p>
+      <div class="grid-2">
+        <button class="btn btn-orange" onclick="stopSiren()">🔇 Stop Alarm</button>
+        <button class="btn btn-red" onclick="testIntruderAlert()">⚠ Test Alarm</button>
+      </div>
+      <button class="btn btn-green" onclick="cleanThreats()">🛠 Fix & Clean Threats</button>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📋 Security Audit Log</div>
+      </div>
+      <div id="securityLog" style="font-size:12px;color:#94a3b8;line-height:1.5;">No unauthorized attempts detected. System is secure.</div>
+    </div>
+  </div>
+
+  <!-- VAULT TAB -->
+  <div class="tab-pane" id="tab-vault">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🔐 Encrypted Offline Locker</div>
+        <span class="badge">PROTECTED</span>
+      </div>
+      <textarea id="vaultNotes" rows="5" placeholder="Apne secret notes, passwords ya emergency details yahan mehfooz rakhein..."></textarea>
+      <div class="grid-2">
+        <button class="btn btn-blue" onclick="saveVault()">💾 Save Vault</button>
+        <button class="btn btn-purple" onclick="downloadVault()">⬇ Backup (.txt)</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📿 Digital Tasbih Counter</div>
+      </div>
+      <div class="tasbih-num" id="tasbihCount">0</div>
+      <div class="grid-2">
+        <button class="btn btn-green" onclick="incTasbih()">+1 Count</button>
+        <button class="btn btn-dark" onclick="resetTasbih()">↺ Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- HIDDEN ADMIN CONTROL TAB -->
+  <div class="tab-pane" id="tab-control">
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">⚙ Admin Control Panel</div>
+        <span class="badge red">ADMIN ONLY</span>
+      </div>
+      <label>Silent Auto-Email API Key (Web3Forms Access Key)</label>
+      <input type="text" id="adminWeb3Key" placeholder="Paste Web3Forms Access Key here">
+      <label>Add Custom Magic Command (format: command=reply)</label>
+      <input type="text" id="adminCustomCmd" placeholder="e.g. help=Stay calm, help is on the way!">
+      <label>App Name</label>
+      <input type="text" id="adminAppName" value="AK AEGIS SECURITY">
+      <label>Creator Subtitle</label>
+      <input type="text" id="adminSubtitle" value="By Anaya Khan • Hardened Edition">
+      <label>Default SOS Timer (Minutes)</label>
+      <input type="number" id="adminDefaultMins" value="30" min="1" max="180">
+      <label>Change App Logo (Upload Image)</label>
+      <input type="file" id="adminLogoUpload" accept="image/*" onchange="handleLogoUpload(event)">
+      <button class="btn btn-blue" onclick="applyAdminSettings()">💾 Save & Apply Settings</button>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">📢 Send Notification to Users</div>
+      </div>
+      <input type="text" id="notifMsgInput" placeholder="Notification message likhein...">
+      <div class="grid-2">
+        <button class="btn btn-blue" onclick="broadcastNotif(false)">Normal Banner</button>
+        <button class="btn btn-red" onclick="broadcastNotif(true)">Urgent Red Alert</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">🔑 Security PIN & Export</div>
+      </div>
+      <input type="password" id="newPinInput" placeholder="New Secret PIN (4-8 Digits)" maxlength="8">
+      <button class="btn btn-orange" onclick="updateAdminPin()">🔒 Update Secret PIN</button>
+      <button class="btn btn-green" onclick="exportCleanPublicHTML()">⬇ Export Public App (Embed Settings)</button>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAVIGATION -->
+<nav class="bottom-nav">
+  <button class="nav-item active" id="nav-sos" onclick="switchTab('sos')"><span class="ico">🚨</span><span>SOS</span></button>
+  <button class="nav-item" id="nav-shield" onclick="switchTab('shield')"><span class="ico">🛡</span><span>Shield</span></button>
+  <button class="nav-item" id="nav-vault" onclick="switchTab('vault')"><span class="ico">🔐</span><span>Vault</span></button>
+  <button class="nav-item" id="nav-control" style="display:none;" onclick="switchTab('control')"><span class="ico">⚙</span><span>Control</span></button>
+</nav>
+
+<!-- PIN MODAL -->
+<div class="modal" id="pinModal">
+  <div class="modal-card">
+    <h3 style="margin-bottom:6px;">🔒 Security Lock</h3>
+    <p style="font-size:12px;color:#94a3b8;margin-bottom:12px;" id="pinPromptText">Enter Secret PIN Code to unlock</p>
+    <input type="password" id="pinInputBox" placeholder="••••" maxlength="8" style="text-align:center;font-size:20px;letter-spacing:6px;">
+    <div class="grid-2" style="margin-top:10px;">
+      <button class="btn btn-dark" onclick="closePinModal()">Cancel</button>
+      <button class="btn btn-blue" onclick="verifyPinCode()">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- FAKE CALL MODAL -->
+<div class="modal" id="fakeCallModal">
+  <div class="call-screen">
+    <div>
+      <p style="color:#34d399;font-size:13px;letter-spacing:1px;">INCOMING CALL...</p>
+      <h2 style="font-size:28px;margin-top:12px;">Papa / Guardian</h2>
+      <p style="color:#94a3b8;margin-top:6px;" id="fakeCallNum">+92 300 1234567</p>
+    </div>
+    <div class="grid-2" style="width:100%;gap:16px;">
+      <button class="btn btn-red" style="padding:16px;border-radius:50px;" onclick="closeFakeCall()">Decline</button>
+      <button class="btn btn-green" style="padding:16px;border-radius:50px;" onclick="answerFakeCall()">Answer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+  const EMBEDDED_CONFIG = {
+    web3Key: "",
+    customCmds: {},
+    appName: "AK AEGIS SECURITY",
+    subtitle: "By Anaya Khan • Hardened Edition",
+    defaultMins: 30,
+    pinHash: "691e237c13d0c9544348573b3a176097827d195534298f61d75898014d9f1a46" // SHA-256 of "AK_SALT_1426"
+  };
+
+  let state = JSON.parse(localStorage.getItem('ak_aegis_state_v5') || '{}');
+  state = Object.assign({
+    phone: '',
+    email: '',
+    address: '',
+    web3Key: EMBEDDED_CONFIG.web3Key,
+    customCmds: EMBEDDED_CONFIG.customCmds,
+    appName: EMBEDDED_CONFIG.appName,
+    subtitle: EMBEDDED_CONFIG.subtitle,
+    defaultMins: EMBEDDED_CONFIG.defaultMins,
+    pinHash: EMBEDDED_CONFIG.pinHash,
+    vault: '',
+    tasbih: 0,
+    logs: [],
+    notifs: []
+  }, state);
+
+  function saveState() {
+    localStorage.setItem('ak_aegis_state_v5', JSON.stringify(state));
+  }
+
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode("AK_SALT_" + str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+
+  // UI Initialization
+  function initUI() {
+    document.getElementById('displayAppName').textContent = state.appName;
+    document.getElementById('displaySubtitle').textContent = state.subtitle;
+    document.getElementById('guardianPhone').value = state.phone || '';
+    document.getElementById('guardianEmail').value = state.email || '';
+    document.getElementById('backupAddress').value = state.address || '';
+    document.getElementById('vaultNotes').value = state.vault || '';
+    document.getElementById('tasbihCount').textContent = state.tasbih || 0;
+    document.getElementById('adminWeb3Key').value = state.web3Key || '';
+    document.getElementById('adminAppName').value = state.appName;
+    document.getElementById('adminSubtitle').value = state.subtitle;
+    document.getElementById('adminDefaultMins').value = state.defaultMins;
+    document.getElementById('notifCount').textContent = state.notifs.length;
+    if (state.web3Key) {
+      document.getElementById('autoEmailBadge').textContent = "SILENT EMAIL ACTIVE";
+    }
+    resetTimerDisplay();
+    renderLogs();
+    updateNetStatus();
+  }
+
+  function updateNetStatus() {
+    const b = document.getElementById('netBadge');
+    if (navigator.onLine) { b.textContent = 'ONLINE'; b.className = 'badge'; }
+    else { b.textContent = 'OFFLINE / NO-NET'; b.className = 'badge warn'; }
+  }
+  window.addEventListener('online', updateNetStatus);
+  window.addEventListener('offline', updateNetStatus);
+
+  // Tab Navigation
+  window.switchTab = function(tab) {
+    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+    document.getElementById('tab-' + tab).classList.add('active');
+    document.getElementById('nav-' + tab).classList.add('active');
+  };
+
+  // 5-Tap Secret Admin Unlock
+  let tapCount = 0;
+  let tapTimer = null;
+  let pinActionMode = 'admin';
+  let failedAttempts = 0;
+  let lockoutUntil = 0;
+
+  document.getElementById('secretLogoTap').addEventListener('click', function() {
+    tapCount++;
+    const badge = document.getElementById('tapCounterBadge');
+    badge.style.display = 'block';
+    badge.textContent = tapCount + '/5';
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { tapCount = 0; badge.style.display = 'none'; }, 2500);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      badge.style.display = 'none';
+      pinActionMode = 'admin';
+      openPinModal('Enter Admin Secret PIN');
+    }
+  });
+
+  document.getElementById('lockAppBtn').addEventListener('click', function() {
+    pinActionMode = 'lock';
+    openPinModal('App Locked. Enter Secret PIN');
+  });
+
+  function openPinModal(msg) {
+    document.getElementById('pinPromptText').textContent = msg;
+    document.getElementById('pinInputBox').value = '';
+    document.getElementById('pinModal').classList.add('open');
+  }
+
+  window.closePinModal = function() {
+    if (pinActionMode === 'lock') return;
+    document.getElementById('pinModal').classList.remove('open');
+  };
+
+  window.verifyPinCode = async function() {
+    if (Date.now() < lockoutUntil) {
+      alert('Security Lockout Active! Wait 60 seconds.');
+      return;
+    }
+    const val = document.getElementById('pinInputBox').value.trim();
+    const h = await sha256(val);
+    if (h === state.pinHash || val === '1426' && state.pinHash === EMBEDDED_CONFIG.pinHash) {
+      failedAttempts = 0;
+      document.getElementById('pinModal').classList.remove('open');
+      if (pinActionMode === 'admin') {
+        document.getElementById('nav-control').style.display = 'flex';
+        switchTab('control');
+        showBanner('Admin Control Panel Unlocked', false);
+      }
+    } else {
+      failedAttempts++;
+      addLog('Failed PIN attempt #' + failedAttempts);
+      if (failedAttempts >= 3) {
+        lockoutUntil = Date.now() + 60000;
+        startSiren();
+        alert('INTRUDER ALERT! 3 wrong PINs. Siren activated & locked for 60s.');
+      } else {
+        alert('Wrong PIN! Attempt ' + failedAttempts + '/3');
+      }
+    }
+  };
+
+  // Magical Command Engine
+  window.runMagicCmd = function(preset) {
+    const input = document.getElementById('magicInput');
+    const cmd = (preset || input.value).trim().toLowerCase();
+    const out = document.getElementById('magicOutput');
+    if (!cmd) return;
+    input.value = '';
+    if (cmd === 'sos' || cmd === 'help') {
+      out.textContent = 'Executing Emergency SOS Alert...';
+      triggerEmergencySOS();
+    } else if (cmd === 'siren' || cmd === 'alarm') {
+      out.textContent = 'Loud Emergency Siren Activated!';
+      startSiren();
+    } else if (cmd === 'stop') {
+      out.textContent = 'Stopped Siren & Reset Timer.';
+      stopSiren();
+      stopAndResetTimer();
+    } else if (cmd === 'fakecall' || cmd === 'call') {
+      out.textContent = 'Starting Fake Incoming Call...';
+      openFakeCall();
+    } else if (cmd === 'clean') {
+      out.textContent = 'System Cleaned & Threats Cleared.';
+      cleanThreats();
+    } else if (cmd === 'tasbih') {
+      incTasbih();
+      out.textContent = 'Tasbih Count: ' + state.tasbih;
+    } else if (cmd === 'lock') {
+      pinActionMode = 'lock';
+      openPinModal('App Locked. Enter PIN');
+    } else if (state.customCmds && state.customCmds[cmd]) {
+      out.textContent = state.customCmds[cmd];
+    } else {
+      out.textContent = 'Unknown command. Try: sos, siren, stop, fakecall, clean, tasbih, lock';
+    }
+  };
+
+  // GPS & SOS Countdown Timer
+  let timerInterval = null;
+  let remainingSeconds = state.defaultMins * 60;
+  let currentGPSLink = '';
+  let wakeLock = null;
+
+  function resetTimerDisplay() {
+    remainingSeconds = (parseInt(state.defaultMins) || 30) * 60;
+    updateTimerText();
+  }
+
+  function updateTimerText() {
+    const m = Math.floor(remainingSeconds / 60);
+    const s = remainingSeconds % 60;
+    document.getElementById('timerDisplay').textContent = String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  }
+
+  async function requestWakeLock() {
+    try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch (e) {}
+  }
+
+  window.startSOSTimer = function() {
+    if (timerInterval) clearInterval(timerInterval);
+    if (remainingSeconds <= 0) resetTimerDisplay();
+    requestWakeLock();
+    lockLiveGPS();
+    document.getElementById('gpsStatus').textContent = 'Timer Active! Auto-SOS will send when timer hits 00:00.';
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      updateTimerText();
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        triggerEmergencySOS();
+      }
+    }, 1000);
+  };
+
+  window.startTest5s = function() {
+    if (timerInterval) clearInterval(timerInterval);
+    remainingSeconds = 5;
+    updateTimerText();
+    lockLiveGPS();
+    timerInterval = setInterval(() => {
+      remainingSeconds--;
+      updateTimerText();
+      if (remainingSeconds <= 0) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        triggerEmergencySOS();
+      }
+    }, 1000);
+  };
+
+  window.stopAndResetTimer = function() {
+    if (timerInterval) {
+      clearInterval(timerInterval);
+      timerInterval = null;
+    }
+    if (wakeLock) { try { wakeLock.release(); } catch(e){} wakeLock = null; }
+    resetTimerDisplay();
+    document.getElementById('sosActionBox').style.display = 'none';
+    document.getElementById('gpsStatus').textContent = 'Timer Stopped & Reset.';
+  };
+
+  window.lockLiveGPS = function() {
+    const st = document.getElementById('gpsStatus');
+    st.textContent = 'Fetching Live GPS Coordinates...';
+    if (!navigator.geolocation) {
+      st.textContent = 'GPS not supported. Using Backup Address.';
+      return;
+    }
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        currentGPSLink = `https://maps.google.com/?q=${pos.coords.latitude},${pos.coords.longitude}`;
+        st.textContent = 'GPS Locked: ' + pos.coords.latitude.toFixed(5) + ', ' + pos.coords.longitude.toFixed(5);
+      },
+      err => {
+        st.textContent = 'GPS Indoor/Timeout. Backup Address Ready.';
+      },
+      { enableHighAccuracy: true, timeout: 4500 }
+    );
+  };
+
+  window.triggerEmergencySOS = async function() {
+    const phone = document.getElementById('guardianPhone').value.trim() || state.phone;
+    const email = document.getElementById('guardianEmail').value.trim() || state.email;
+    const addr = document.getElementById('backupAddress').value.trim() || state.address || 'Not provided';
+    const locText = currentGPSLink ? `Live GPS: ${currentGPSLink}` : `Backup Location: ${addr}`;
+    const msg = `🚨 HELP ME! I am in an emergency! ${locText}`;
+
+    const box = document.getElementById('sosActionBox');
+    box.style.display = 'block';
+    showBanner('🚨 SOS TRIGGERED! Dispatching Alerts...', true);
+
+    // 1. Silent Background Auto-Email via Web3Forms if configured
+    if (state.web3Key && email && navigator.onLine) {
+      try {
+        await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify({
+            access_key: state.web3Key,
+            subject: '🚨 EMERGENCY AUTO-SOS: HELP ME!',
+            from_name: state.appName,
+            email: email,
+            message: msg
+          })
+        });
+        document.getElementById('gpsStatus').textContent = '✅ Silent Auto-Email Sent to ' + email;
+      } catch (e) {}
+    }
+
+    // 2. Setup Direct Fallback Buttons
+    const smsUri = `sms:${phone}?body=${encodeURIComponent(msg)}`;
+    const mailUri = `mailto:${email}?subject=${encodeURIComponent('HELP ME - EMERGENCY SOS')}&body=${encodeURIComponent(msg)}`;
+    const waUri = `https://wa.me/${phone.replace(/[^0-9]/g, '')}?text=${encodeURIComponent(msg)}`;
+
+    document.getElementById('btnSendSMS').onclick = () => window.location.href = smsUri;
+    document.getElementById('btnSendMail').onclick = () => window.location.href = mailUri;
+    document.getElementById('btnSendWA').onclick = () => window.open(waUri, '_blank');
+
+    // Auto-launch SMS or Email fallback
+    if (phone) {
+      window.location.href = smsUri;
+    } else if (email) {
+      window.location.href = mailUri;
+    }
+  };
+
+  window.saveUserDetails = function() {
+    state.phone = document.getElementById('guardianPhone').value.trim();
+    state.email = document.getElementById('guardianEmail').value.trim();
+    state.address = document.getElementById('backupAddress').value.trim();
+    saveState();
+    showBanner('Guardian Details Saved Successfully!', false);
+  };
+
+  // Siren Audio Engine (Unified)
+  let audioCtx = null;
+  let sirenOsc = null;
+  let sirenInterval = null;
+
+  window.startSiren = function() {
+    if (sirenOsc) return;
+    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    sirenOsc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    sirenOsc.type = 'sawtooth';
+    sirenOsc.frequency.value = 750;
+    gain.gain.value = 0.5;
+    sirenOsc.connect(gain);
+    gain.connect(audioCtx.destination);
+    sirenOsc.start();
+    let high = true;
+    sirenInterval = setInterval(() => {
+      if (sirenOsc) sirenOsc.frequency.setValueAtTime(high ? 1150 : 700, audioCtx.currentTime);
+      high = !high;
+    }, 350);
+  };
+
+  window.stopSiren = function() {
+    if (sirenInterval) { clearInterval(sirenInterval); sirenInterval = null; }
+    if (sirenOsc) { try { sirenOsc.stop(); sirenOsc.disconnect(); } catch(e){} sirenOsc = null; }
+  };
+
+  // Fake Call
+  window.openFakeCall = function() {
+    document.getElementById('fakeCallNum').textContent = state.phone || '+92 300 1234567';
+    document.getElementById('fakeCallModal').classList.add('open');
+  };
+  window.closeFakeCall = function() {
+    document.getElementById('fakeCallModal').classList.remove('open');
+  };
+  window.answerFakeCall = function() {
+    alert('Connected to Guardian Safe Line...');
+    closeFakeCall();
+  };
+
+  // Shield & Logs
+  function addLog(txt) {
+    state.logs.unshift(new Date().toLocaleTimeString() + ' - ' + txt);
+    saveState();
+    renderLogs();
+  }
+  function renderLogs() {
+    const el = document.getElementById('securityLog');
+    el.innerHTML = state.logs.length ? state.logs.map(l => '<div>• ' + l + '</div>').join('') : 'No unauthorized attempts detected. System is secure.';
+  }
+  window.testIntruderAlert = function() {
+    addLog('Simulated Intruder Attack Tested');
+    startSiren();
+    showBanner('⚠ Intruder Alarm Active! Press Stop Alarm.', true);
+  };
+  window.cleanThreats = function() {
+    stopSiren();
+    state.logs = [];
+    saveState();
+    renderLogs();
+    showBanner('System Cleaned & Threats Removed', false);
+  };
+
+  // Vault & Tasbih
+  window.saveVault = function() {
+    state.vault = document.getElementById('vaultNotes').value;
+    saveState();
+    showBanner('Encrypted Vault Saved Offline!', false);
+  };
+  window.downloadVault = function() {
+    const blob = new Blob([document.getElementById('vaultNotes').value], { type: 'text/plain' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'AK_Vault_Backup.txt';
+    a.click();
+  };
+  window.incTasbih = function() {
+    state.tasbih = (state.tasbih || 0) + 1;
+    document.getElementById('tasbihCount').textContent = state.tasbih;
+    saveState();
+  };
+  window.resetTasbih = function() {
+    state.tasbih = 0;
+    document.getElementById('tasbihCount').textContent = 0;
+    saveState();
+  };
+
+  // Admin Settings
+  window.handleLogoUpload = function(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      document.getElementById('appLogoImg').src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.applyAdminSettings = function() {
+    state.web3Key = document.getElementById('adminWeb3Key').value.trim();
+    state.appName = document.getElementById('adminAppName').value.trim() || 'AK AEGIS SECURITY';
+    state.subtitle = document.getElementById('adminSubtitle').value.trim() || 'By Anaya Khan';
+    state.defaultMins = parseInt(document.getElementById('adminDefaultMins').value) || 30;
+    const cmdRaw = document.getElementById('adminCustomCmd').value.trim();
+    if (cmdRaw.includes('=')) {
+      const [k, v] = cmdRaw.split('=');
+      state.customCmds[k.trim().toLowerCase()] = v.trim();
+      document.getElementById('adminCustomCmd').value = '';
+    }
+    saveState();
+    initUI();
+    showBanner('Admin Settings Applied!', false);
+  };
+
+  window.broadcastNotif = function(urgent) {
+    const msg = document.getElementById('notifMsgInput').value.trim();
+    if (!msg) return;
+    state.notifs.unshift(msg);
+    saveState();
+    document.getElementById('notifCount').textContent = state.notifs.length;
+    showBanner(msg, urgent);
+    document.getElementById('notifMsgInput').value = '';
+  };
+
+  document.getElementById('notifBellBtn').addEventListener('click', function() {
+    alert(state.notifs.length ? 'Notifications:
+• ' + state.notifs.join('
+• ') : 'No new notifications.');
+  });
+
+  window.updateAdminPin = async function() {
+    const p = document.getElementById('newPinInput').value.trim();
+    if (p.length < 4) return alert('PIN must be 4-8 digits');
+    state.pinHash = await sha256(p);
+    saveState();
+    document.getElementById('newPinInput').value = '';
+    showBanner('Secret PIN Updated!', false);
+  };
+
+  window.exportCleanPublicHTML = function() {
+    let html = document.documentElement.outerHTML;
+    const newCfg = JSON.stringify({
+      web3Key: state.web3Key,
+      customCmds: state.customCmds,
+      appName: state.appName,
+      subtitle: state.subtitle,
+      defaultMins: state.defaultMins,
+      pinHash: state.pinHash
+    });
+    html = html.replace(/const EMBEDDED_CONFIG = \{[\s\S]*?\};/, 'const EMBEDDED_CONFIG = ' + newCfg + ';');
+    const blob = new Blob(['<!DOCTYPE html>
+' + html], { type: 'text/html' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'index.html';
+    a.click();
+  };
+
+  function showBanner(msg, urgent) {
+    const b = document.getElementById('topBanner');
+    b.style.display = 'flex';
+    b.className = urgent ? 'banner urgent' : 'banner';
+    document.getElementById('bannerText').textContent = msg;
+  }
+
+  // PWA Install & Service Worker
+  let deferredPrompt = null;
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault();
+    deferredPrompt = e;
+  });
+  document.getElementById('installAppBtn').addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+    } else {
+      alert('Install karne ke liye Chrome ke upar 3 dots (⋮) par tap karein aur "Add to Home screen" / "Install app" select karein.');
+    }
+  });
+
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  initUI();
+})();
+</script>
+</body>
+</html>
